@@ -17,20 +17,42 @@ export const digests = {
     "ca399b271d56153d9b1f3c5bb900026698510b3ffc690bbf8c0d9865579d8848",
 };
 
-export function tagFor(input) {
+function parseVersion(input) {
   const match = /^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-nightly\.(\d{8})\.(\d+))?$/.exec(
     input.trim(),
   );
   if (!match) throw new Error("Expected a T3 release version, for example --t3 0.1.18");
   const [, major, minor, patch, date, build] = match;
-  const beforeNightly = date && (+date < 20261208 || (+date === 20261208 && +build < 5927));
-  const beforeDesktop = +patch < 16 || (+patch === 16 && beforeNightly);
-  if (+major === 0 && (+minor === 0 || (+minor === 1 && beforeDesktop))) {
+  return {
+    tag: "v" + match[0].replace(/^v/, ""),
+    major: +major,
+    minor: +minor,
+    patch: +patch,
+    date: date ? +date : null,
+    build: date ? +build : null,
+  };
+}
+
+export function compareVersions(left, right) {
+  const a = parseVersion(left);
+  const b = parseVersion(right);
+  for (const key of ["major", "minor", "patch"]) {
+    if (a[key] !== b[key]) return a[key] - b[key];
+  }
+  if (a.date === null && b.date === null) return 0;
+  if (a.date === null) return 1;
+  if (b.date === null) return -1;
+  return a.date !== b.date ? a.date - b.date : a.build - b.build;
+}
+
+export function tagFor(input) {
+  const parsed = parseVersion(input);
+  if (compareVersions(parsed.tag, "0.1.16-nightly.20261208.5927") < 0) {
     throw new Error(
       "This desktop version predates Custom Frontend. T3 Code 0.1.16 or later is required.",
     );
   }
-  return "v" + match[0].replace(/^v/, "");
+  return parsed.tag;
 }
 
 export function selectTag(override, installed) {
@@ -43,7 +65,7 @@ export function selectTag(override, installed) {
   throw new Error(reason + " Use --t3 <version> with the desktop version shown in About T3 Code.");
 }
 
-function macVersions() {
+export function macDesktops() {
   let processes = [];
   try {
     processes = execFileSync("/bin/ps", ["-axo", "comm="], { encoding: "utf8" }).split("\n");
@@ -68,18 +90,23 @@ function macVersions() {
       }
     }
   }
-  return [...new Set(bundles)].map((app) =>
-    execFileSync(
-      "/usr/bin/plutil",
-      ["-extract", "CFBundleShortVersionString", "raw", join(app, "Contents", "Info.plist")],
-      { encoding: "utf8" },
-    ).trim(),
-  );
+  return [...new Set(bundles)].map((app) => ({ app, version: macVersion(app) }));
+}
+
+export function macVersion(app) {
+  if (process.platform !== "darwin") throw new Error("Local reuse requires macOS.");
+  return execFileSync(
+    "/usr/bin/plutil",
+    ["-extract", "CFBundleShortVersionString", "raw", join(app, "Contents", "Info.plist")],
+    { encoding: "utf8" },
+  ).trim();
 }
 
 export function resolveTag(override) {
   return selectTag(
     override,
-    override === undefined && process.platform === "darwin" ? macVersions() : [],
+    override === undefined && process.platform === "darwin"
+      ? macDesktops().map(({ version }) => version)
+      : [],
   );
 }

@@ -19,6 +19,7 @@ import test from "node:test";
 import { normalizeManifest } from "../dev.mjs";
 import {
   installation,
+  prefersLocal,
   installMessage,
   projectInstallation,
   withInstallWorkspace,
@@ -464,4 +465,115 @@ test("upgrades retire verified legacy copies without removing unrelated files", 
   target.install(b, "0.1.17");
   assert.equal(content(), "b");
   assert.deepEqual(readdirSync(home), ["current"]);
+});
+
+test("source and local installations share ownership, checks and rollback", (t) => {
+  const { target, home, dist, content } = setup(t);
+  const source = dist("source");
+  const local = dist("local");
+  rmSync(join(local, "muse-header.webp"));
+  writeFileSync(join(local, "muse-header.jpg"), "jpeg");
+  mkdirSync(join(local, "muse"));
+  for (const name of ["desktop.js", "overlay.js", "canvas.js", "entry.css"]) {
+    writeFileSync(join(local, "muse", name), "module");
+  }
+  const version = "0.1.19-nightly.20261228.6924";
+  target.install(source, "0.1.18");
+  assert.throws(() => target.install(local, version), /entry point/);
+  assert.equal(content(), "source");
+  writeFileSync(join(local, "index.html"), '<script type="module" src="/muse/desktop.js"></script>', {
+    flag: "a",
+  });
+  assert.equal(target.install(local, version), "updated");
+  assert.equal(target.status().live.reuse, true);
+  assert.equal(target.install(local, version), "unchanged");
+  const cli = spawnSync(
+    process.execPath,
+    [join(import.meta.dirname, "../install.mjs"), "--dir", home, "--t3", "0.1.17", "--check"],
+    { encoding: "utf8" },
+  );
+  assert.equal(cli.status, 1);
+  assert.match(cli.stderr, /--from-source/);
+  assert.doesNotMatch(cli.stdout, /Fetching|Source build/);
+  const fromSource = spawnSync(
+    process.execPath,
+    [
+      join(import.meta.dirname, "../install.mjs"),
+      "--dir",
+      home,
+      "--t3",
+      version,
+      "--from-source",
+      "--check",
+    ],
+    { encoding: "utf8" },
+  );
+  assert.match(fromSource.stdout, /Source build/);
+  assert.doesNotMatch(fromSource.stdout, /Checking local|Reusing local/);
+  const missingBindings = dist("missing-bindings");
+  rmSync(join(missingBindings, "muse-header.webp"));
+  writeFileSync(join(missingBindings, "muse-header.jpg"), "jpeg");
+  mkdirSync(join(missingBindings, "muse"));
+  for (const name of ["overlay.js", "canvas.js", "entry.css"]) {
+    writeFileSync(join(missingBindings, "muse", name), "module");
+  }
+  writeFileSync(join(missingBindings, "muse/desktop.js"), 'import * as t3 from "./bindings.js";');
+  writeFileSync(
+    join(missingBindings, "index.html"),
+    '<script type="module" src="/muse/desktop.js"></script>',
+    { flag: "a" },
+  );
+  assert.throws(() => target.install(missingBindings, version), /muse\/bindings\.js/);
+  assert.equal(content(), "local");
+  rmSync(join(local, "muse/overlay.js"));
+  assert.throws(() => target.install(local, version), /Missing extension/);
+  assert.equal(content(), "local");
+  assert.throws(
+    () =>
+      target.install(source, version, (from, to) => {
+        if (to === target.current) throw new Error("switch failed");
+        renameSync(from, to);
+      }),
+    /switch failed/,
+  );
+  assert.equal(target.status().live.reuse, true);
+  assert.equal(target.install(source, version), "updated");
+  assert.equal(target.status().live.reuse, false);
+  assert.equal(target.uninstall(), true);
+});
+
+test("macOS arm64 defaults to local reuse from 0.1.18 onward without an upper cap", () => {
+  for (const tag of [
+    "v0.1.18",
+    "v0.1.19-nightly.20261226.6833",
+    "v0.1.19-nightly.20261228.6911",
+    "v0.1.19-nightly.20261228.6924",
+    "v0.1.19-nightly.20261229.7000",
+    "v0.1.19",
+    "v0.1.20-nightly.20270110.8000",
+    "v0.1.100",
+    "v0.2.0-nightly.20270201.9000",
+    "v0.2.0",
+    "v1.0.0-nightly.20280101.1",
+    "v1.0.0",
+  ]) {
+    assert.equal(prefersLocal(tag, "darwin", "arm64"), true, tag);
+  }
+  for (const [other, platform, arch] of [
+    ["v0.1.16-nightly.20261208.5927", "darwin", "arm64"],
+    ["v0.1.16", "darwin", "arm64"],
+    ["v0.1.17", "darwin", "arm64"],
+    ["v0.1.17-nightly.20261220.6100", "darwin", "arm64"],
+    ["v0.1.18-nightly.20261225.6774", "darwin", "arm64"],
+    ["v0.1.18", "win32", "arm64"],
+    ["v0.1.18", "linux", "arm64"],
+    ["v0.1.18", "darwin", "x64"],
+    ["v0.1.19-nightly.20261228.6911", "win32", "arm64"],
+    ["v0.1.19-nightly.20261228.6911", "linux", "arm64"],
+    ["v0.1.19-nightly.20261228.6911", "darwin", "x64"],
+    ["v0.2.0", "darwin", "x64"],
+    ["v0.2.0", "linux", "x64"],
+  ]) {
+    assert.equal(prefersLocal(other, platform, arch), false, `${other} ${platform} ${arch}`);
+  }
 });

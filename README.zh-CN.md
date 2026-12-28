@@ -2,13 +2,15 @@
 
 **写代码时，Muse 就在身边。** · [English](README.md)
 
-muse-with-t3 v0.1 通过 [T3 Code 桌面版](https://t3.codes/download)的 [Custom Frontend（自定义前端）](https://t3.codes/docs/custom-frontends) 内嵌 [Muse](https://muse.ai/) 网页。
+muse-with-t3 v0.2 通过 [T3 Code 桌面版](https://t3.codes/download)的 [Custom Frontend（自定义前端）](https://t3.codes/docs/custom-frontends) 内嵌 [Muse](https://muse.ai/) 网页。
 
 ![从 T3 Code Nightly 的编程线程进入 Muse 旁聊，再回到原线程](docs/images/muse-tour.webp)
 
 点击线程列表上方的动态头像，进入 Muse 主聊天或旁聊。想继续写代码时，点回原来的线程即可。
 
 「布局」会记住「导航」和「智能助手状态」的选择。「保持显示聊天面板」与 Muse 网页的同名选项同步。取消固定后，面板可能仍会显示，点击面板外部即可收起。Muse 网页宽度达到 1024 像素时才能固定。「收起全部」会关闭这三项。
+
+**macOS arm64** · 在签名版 T3 Code `0.1.18` 及更高版本（含后续正式版与 Nightly）上，`node install.mjs` 通过应用包校验和前端接口检测后默认[复用本机前端](docs/reuse-local.md#macos-免构建安装)。旧版本与其他平台沿用源码构建。后续新版本不保证全部通过本地检测；若复用失败，安装会停止且不改动 `dist/`，可改用 `--from-source` 从源码构建（也可显式传 `--reuse-local` 强制走本机复用）。
 
 ## 交给 Agent 安装
 
@@ -32,7 +34,7 @@ muse-with-t3 v0.1 通过 [T3 Code 桌面版](https://t3.codes/download)的 [Cust
 <details>
 <summary>自己安装</summary>
 
-需要 T3 Code 桌面版 0.1.16+、Node.js 20.11+、[Vite+](https://viteplus.dev/guide/)（`vp`）、`curl` 和 `tar`。本地构建请预留几 GB 临时空间。
+需要 T3 Code 桌面版 0.1.16+、Node.js 20.11+ 和 `curl`。源码构建另需 [Vite+](https://viteplus.dev/guide/)（`vp`）、`tar` 和几 GB 临时空间。
 
 非 macOS、识别失败或检测到多个版本时，给下面两条 `node` 命令都加上 `--t3`，后接 **About T3 Code** 中的完整版本号，例如 `--t3 0.1.18`。
 
@@ -43,7 +45,7 @@ node install.mjs --check
 node install.mjs
 ```
 
-安装器下载对应版本的 T3 源码，在本地构建前端并清理本次临时文件。安装后无需常驻服务器。
+检查命令会显示所选方式。源码构建会下载对应版本的 T3 和依赖。复用本机前端失败时安装停止，不会自动下载源码。两种方式都无需常驻服务器。
 
 </details>
 
@@ -68,7 +70,7 @@ Muse 网页可能在后台加载。扩展在本地保存浏览器配置标识和
 ## 开发
 
 ```sh
-node --test tests/compatibility.test.mjs tests/install.test.mjs
+node --test tests/*.test.mjs
 node dev.mjs --test
 node dev.mjs --dev
 ```

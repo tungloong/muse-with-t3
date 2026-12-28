@@ -15,7 +15,9 @@ import { isAbsolute, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { build, checkTools } from "./dev.mjs";
-import { resolveTag, tagFor } from "./version.mjs";
+import { minimumLocalVersion, supportsLocal } from "./reuse/archive.mjs";
+import { assemble, localArchive, extensionFiles } from "./reuse/install.mjs";
+import { macVersion, resolveTag, tagFor } from "./version.mjs";
 
 const marker = ".muse-with-t3.json";
 const files = [
@@ -60,7 +62,17 @@ export function inspectBuild(folder, { allowLegacy = false } = {}) {
   }
   if (!directory(folder)) throw new Error("Frontend folder not found: " + folder);
   walk("");
-  if (!allowLegacy && !seen.has("muse-header.webp"))
+  if (seen.has("muse/desktop.js") || (!allowLegacy && seen.has("muse-header.jpg"))) {
+    for (const name of extensionFiles)
+      if (!seen.has(name)) throw new Error("Missing extension: " + name);
+    if (
+      readFileSync(join(folder, "muse/desktop.js"), "utf8").includes("./bindings.js") &&
+      !seen.has("muse/bindings.js")
+    )
+      throw new Error("Missing extension: muse/bindings.js");
+    if (!readFileSync(join(folder, "index.html"), "utf8").includes('src="/muse/desktop.js"'))
+      throw new Error("Missing Muse entry point");
+  } else if (!allowLegacy && !seen.has("muse-header.webp"))
     throw new Error("Missing frontend file: muse-header.webp");
   for (const file of files) if (!seen.has(file)) throw new Error("Missing frontend file: " + file);
   const html = readFileSync(join(folder, "index.html"), "utf8");
@@ -97,7 +109,10 @@ function readVersion(folder) {
   ) {
     throw new Error("Modified or incomplete installation. Preserve your files and check " + folder);
   }
-  return record;
+  return {
+    ...record,
+    reuse: lstatSync(join(folder, "muse/desktop.js"), { throwIfNoEntry: false })?.isFile() === true,
+  };
 }
 
 // Keep T3's watched folder stable across upstream versions. Only the private
@@ -245,10 +260,19 @@ ${path}
 Click the avatar above the thread list in T3 to open Muse.`;
 }
 
+// Select the installation route by platform, architecture and minimum verified version.
+// Actual reuse still requires signature, ASAR integrity and client contract checks.
+export function prefersLocal(tag, platform = process.platform, arch = process.arch) {
+  return supportsLocal(tag, platform, arch);
+}
+
 async function main() {
   const { values } = parseArgs({
     options: {
       help: { type: "boolean" },
+      "reuse-local": { type: "boolean" },
+      "from-source": { type: "boolean" },
+      app: { type: "string" },
       check: { type: "boolean" },
       uninstall: { type: "boolean" },
       t3: { type: "string" },
@@ -256,11 +280,20 @@ async function main() {
     },
   });
   if (values.help) {
-    console.log(`muse-with-t3 0.1.0 • unofficial custom frontend for T3 Code Desktop
+    console.log(`muse-with-t3 0.2.0 • unofficial custom frontend for T3 Code Desktop
 
 node install.mjs [--t3 VERSION] [--dir PATH]     Install or update
 node install.mjs --check [--t3 VERSION]          Inspect T3 and prerequisites
 node install.mjs --uninstall                     Remove managed builds after restoring T3
+
+--reuse-local    Require local client reuse on macOS arm64 (${minimumLocalVersion}+, no source build)
+--app PATH       Select an absolute macOS .app path for local reuse
+--from-source    Explicit source build (large download)
+
+macOS arm64 defaults to local reuse for signed T3 Code ${minimumLocalVersion} and later
+(stable and Nightly) after verifying bundle integrity and client contracts.
+Older versions and other platforms default to source builds.
+A failed local check never falls back to downloading source automatically.
 
 Default location: ${projectInstallation().current}
 --dir PATH uses PATH/current instead.
@@ -270,7 +303,17 @@ Only enable code you trust. Custom frontends have full desktop permissions.
 This project is independent of T3 Tools and Meta.`);
     return;
   }
-  if (values.uninstall && (values.check || values.t3))
+  const explicitReuse = values["reuse-local"];
+  const source = values["from-source"];
+  if (
+    (explicitReuse && source) ||
+    (values.app !== undefined && (source || !isAbsolute(values.app)))
+  )
+    throw new Error("Use [--reuse-local] [--app /absolute/path.app] or --from-source.");
+  if (
+    values.uninstall &&
+    (values.check || values.t3 || explicitReuse || source || values.app !== undefined)
+  )
     throw new Error("Choose a single operation. See --help.");
   if (values.dir !== undefined && !isAbsolute(values.dir))
     throw new Error("--dir needs an absolute path.");
@@ -283,7 +326,7 @@ This project is independent of T3 Tools and Meta.`);
     );
     return;
   }
-  const tag = resolveTag(values.t3);
+  const tag = resolveTag(values.t3 ?? (values.app ? macVersion(values.app) : undefined));
   const { live } = target.status();
   console.log("T3 desktop target:", tag);
   console.log("Install path:", target.current);
@@ -293,19 +336,43 @@ This project is independent of T3 Tools and Meta.`);
       "Save drafts before updating. A changed build reloads automatically if active in T3.",
     );
   }
-  checkTools();
-  if (values.check) {
-    console.log("Local prerequisites found. No build or installation attempted.");
-    return;
+  const reuse = explicitReuse || values.app !== undefined || (!source && prefersLocal(tag));
+  if (live?.reuse && !reuse && !source)
+    throw new Error(
+      `Local reuse is unavailable for ${tag} on ${process.platform} ${process.arch}. Use --from-source to build from source.`,
+    );
+  try {
+    let archive;
+    if (reuse) {
+      if (!explicitReuse) console.log("Checking local macOS arm64 client for", tag);
+      archive = await localArchive(values.app, tag, target.current);
+      console.log("Reusing local Web assets:", archive.file, archive.build.commit);
+    } else {
+      console.log("Source build (may download hundreds of MB).");
+      checkTools();
+    }
+    if (values.check) {
+      console.log("Local prerequisites found. No build or installation attempted.");
+      return;
+    }
+    const result = await withInstallWorkspace(
+      join(import.meta.dirname, ".local"),
+      async (workspace) => {
+        const dist = archive
+          ? await assemble(archive, workspace)
+          : await build(tag, "build", workspace);
+        return target.install(dist, tag);
+      },
+    );
+    console.log(installMessage(result, target.current));
+  } catch (error) {
+    if (!reuse) throw error;
+    throw new Error(
+      error.message +
+        "\nNo automatic fallback. Restore Bundled Frontend if needed. To download and build, run node install.mjs --from-source with the same --dir and --t3.",
+      { cause: error },
+    );
   }
-  const result = await withInstallWorkspace(
-    join(import.meta.dirname, ".local"),
-    async (workspace) => {
-      const dist = await build(tag, "build", workspace);
-      return target.install(dist, tag);
-    },
-  );
-  console.log(installMessage(result, target.current));
 }
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   main().catch((error) => {

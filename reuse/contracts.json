@@ -1,0 +1,300 @@
+{
+  "ownerWindow": {
+    "react": [
+      "c62db7d7fdb3ae762f8e85554ca167cf90a42f0e90a90c31645e1a625eb9647c",
+      [
+        [
+          4
+        ],
+        "fde2b0aafd5eb2c6d678a35fe04db3eb5e9a52281a3aa77d4fcac59628d4ef26"
+      ]
+    ],
+    "reactDOM": [
+      "489cb2fba26ea762592036a39a11ad6d2719c407ae8165e2d17b2ed46702d27b",
+      [
+        [
+          6
+        ],
+        "b82de49d7e559020efe5831fe7039f31e79dc48153792428491abd754576dce8"
+      ]
+    ],
+    "useAtomValue": [
+      "8024a45a5868220eed7a1e7cdbc4c1838257b424b68f511930fe5ba1ee9592c8",
+      [
+        [
+          5
+        ],
+        "ce95a7647f81ee666b170ee59867f525ba2510b8a886ed75e884ae91de6fcb35"
+      ],
+      [
+        [
+          6
+        ],
+        "f1235ed46e89a50830a7f832a2a8d5cdd2c450b92eb1ed4c7817d75f7be9ad55"
+      ],
+      [
+        [
+          7
+        ],
+        "a0f3985662607a79cc1416d26487db9874cc282ff562377257b088fec46b3f81"
+      ]
+    ],
+    "catalog": [
+      "d2d8b190c33bc0f63cfc2ff2a195efb31c9878fcb6fefab707215517a7ec2a42",
+      [
+        [
+          1
+        ],
+        "541cad87fef0771ad487e3ad6a724f7439ac916d7665ffc16752b109913dbfd0"
+      ]
+    ],
+    "create": [
+      "c7a107b74c05182f5b526b9cb57ee1eae1441e885fdc04dfd4cd4def21f35911",
+      [
+        [
+          2
+        ],
+        "c2a1d7c9be027a8f57feb67bc4ceb103ea6567e8664252409e805eafeb06c43c"
+      ]
+    ],
+    "randomUUID": [
+      "a35a3b838c630a0f301789bd8f97d2c6fd69a5ce0668f556883ae830b03385e0"
+    ],
+    "useLocale": [
+      "43548da028f481daf8ff389e14876aaf7a6026f8eadb4053a30dbc34845a720a",
+      [
+        [
+          2
+        ],
+        "905ec860c2513cc2a91bbdfa69d12dff6b648a0627637f2bc912e057b4efa298"
+      ],
+      [
+        [
+          3
+        ],
+        "5b0ede266a0d76c8ecf10460fb7a4bece251e9aa4fa223d64bb59fb634a70d34"
+      ]
+    ],
+    "useRenderedAppearance": [
+      "dd1e948f627fa0e476fa01435a23cf9470986330d880e6d36af4c3d3c615f382"
+    ],
+    "cn": [
+      "006aaf096d493c85a5a22f789b99c6364dcdc76f3c4552cbebc8afd77594ea2e"
+    ],
+    "AuthPreviewOperateScope": [
+      "8521d8024933531d7e5fa3265747010ec8d612a8f5767b732a8349171e38ef3d"
+    ],
+    "EnvironmentId": [
+      "460d8099f7b901c7b15031f71c1275ef6bcec70e2e6cca44e997180bebe23e94"
+    ],
+    "BrowserProfileId": [
+      "27031787275192ec59950b889805dc7adeafc026f257f057e42dd7b3db5083b6"
+    ],
+    "NullOr": [
+      "d455cecebb6270fa07c37a23e388fc624535056f4da17dea08dbcb75eb634ede"
+    ],
+    "Struct": [
+      "5be585bf31f1d850e01069540b46ac3964e7bff9b18d881a6b77272cc441fba4",
+      [
+        [
+          2
+        ],
+        "cc5d9c1755aa38c0dc04d6f4995cd1ca4602ce67c529e86ecb54b9b1ec18d5e5"
+      ]
+    ],
+    "Literals": [
+      "ad593a0eea67b59f66c6064a2737e60d0bcb0487c44456dd43979d7089878d5b"
+    ],
+    "Button": [
+      "9bcd09c1f741901bc194de81ce477574b0dd8e4e49a99d3bf62bc8378c5ab096"
+    ],
+    "Menu": [
+      "89d60ce94e53511583c1150e2bf5d8d58060cf5a6ee9dc74db577d97dc3201f3"
+    ],
+    "MenuCheckboxItem": [
+      "a2c393e6f59a9495085918f2b209706ce91893de1a7b2ae1a5aa4dbc10d69b96"
+    ],
+    "MenuGroup": [
+      "51e55945ea87c61e79a69d5c5f9b060cb7634462e809f42d85a9c0196a358bf0"
+    ],
+    "MenuGroupLabel": [
+      "98ed2e265fb0fa7704fbe5c2b00747cebcef1c603dbf984877d6a7b2931a2023"
+    ],
+    "MenuRadioGroup": [
+      "b46efd90f79d8d593342dc3d13b70cfc6d398cf0aad7386d4656e11fff846b0e"
+    ],
+    "MenuRadioItem": [
+      "e69c89e15bbf9f7b91a3af154c98aba76b6e17a952581d52ab281b0b5fc5f385"
+    ],
+    "MenuRadioItemIndicator": [
+      "877c5ee94921388fd3b3af316114eea23c2c50101838681ace22c9a5178b3077"
+    ],
+    "MenuItem": [
+      "a6d2be7851585cab6193058c8673c5d9f5e71bfac9ecd461d7002b3ee2a5ac8d"
+    ],
+    "MenuPopup": [
+      "e409159531a2d1278993e52e2ddffafafc30c51dddf7cb8bf650fa43cc743be1"
+    ],
+    "MenuSeparator": [
+      "35c98db8e914075f3e8ab49e637777db5ec5d94505b2b61d47dd5b810d204fb1"
+    ],
+    "MenuTrigger": [
+      "cf9e3e76dce3428e244321e1363ca329f6f50c9858c5c2af0166b17fc14e6237"
+    ],
+    "isElectron": [
+      "aec6793f7b267bf4ca8f17bcdfd27599004c20111dd5ffbcfd96d1bffb200be4"
+    ],
+    "useLocalStorage": [
+      "b8f3b73dcae8eb6a8bc91e4522fbcf1d308be88aa6b1cb3266b909fe44d15f3b",
+      [
+        [
+          14
+        ],
+        "99eeed983103af0266ba95b40b1866eceaa32998160bb1d7ccb295891f683112"
+      ],
+      [
+        [
+          17
+        ],
+        "5d00b3414f63323f174a90886ce899d1a4cc897c7956c8c9efe949cf09efe95a"
+      ]
+    ],
+    "useClientSettingsHydrated": [
+      "5d9a9506c0f5fb182224a2aab37ae4a900fde35f62bef01e48fdcfa1104a8a3a",
+      [
+        [
+          2
+        ],
+        "e42c95c7f7fa2c66e8d2a4baed8e1cb8a3872359d048517a9fca08f183df3123"
+      ],
+      [
+        [
+          3
+        ],
+        "04f782ea138a23a82dc567efd0ea6f2412e3ddf1f9a1a6cc919ee7bbb8e4d2db"
+      ]
+    ],
+    "localEnvironmentIdAtom": [
+      "dccac8b73d0dd7eeaf70d1e43bc9c949c822b3a64a686806c281676b5e139078",
+      [
+        [
+          1
+        ],
+        "badd97e654281239a10686d0d12a5e39cc6160f2713fe04d1f81e98ba75bf8a6"
+      ],
+      [
+        [
+          2
+        ],
+        "6cfe621b3a1035dff8459e68bcf6c77b16b35c069d23cef2bc48e177e4b94f7b"
+      ],
+      [
+        [
+          3
+        ],
+        "8b0dc46fc94e1675bb7509dae3d144b7ae92ec86a669934f75d4fc50f0fc92e7"
+      ]
+    ],
+    "useEnvironmentScope": [
+      "0451687c1c3c65082ed2618992b964ee89ef5dadc2074a161bacf2d8739ac544",
+      [
+        [
+          9
+        ],
+        "2fe9ec6e906bc31319543214a640327312b2f62aca52aed9efc07e9a39246221"
+      ],
+      [
+        [
+          9,
+          5
+        ],
+        "0ab12c8cf6a88352f53a63030ee8896317871dcc55d7ce1c9ea7456704cdfaee"
+      ]
+    ],
+    "useEnvironmentScopeDenied": [
+      "0451687c1c3c65082ed2618992b964ee89ef5dadc2074a161bacf2d8739ac544",
+      [
+        [
+          9
+        ],
+        "e061bfdbbcb8a7894ea77c506f230d5f88589c77914831a0928e811f0a99f3bb"
+      ],
+      [
+        [
+          9,
+          3
+        ],
+        "0ab12c8cf6a88352f53a63030ee8896317871dcc55d7ce1c9ea7456704cdfaee"
+      ]
+    ]
+  },
+  "browser": {
+    "tunnelsEnvironmentLoopback": [
+      "954df519fd31f1cb847c0a04347034f19e9c813957df05a1a944e2b49a189afc",
+      [
+        [
+          3
+        ],
+        "e912b76d92b35511977de4c35f950e57701cbc27fa3db6b0cc5167f08a489ef7"
+      ]
+    ],
+    "Refresh": [
+      "b5223c3cd808af7d6191945654f3a7daaf5e8c31683dd638f1ef947d01a40567"
+    ],
+    "useBrowserSurfaceStore": [
+      "53f7cc08403b9cd83990668ef9c5c2fa15ee518f15a611cdc7761b1249e1fd57"
+    ],
+    "useBrowserDefaults": [
+      "9d47604f2850eedb4fb7acf180f2f0f983295eabfc33121a266a2b8f33963266",
+      [
+        [
+          2
+        ],
+        "36d7afc6be0fd61a1165dfc9a3920c7d152e5bf35f7c8942b7d8adbff000ae73"
+      ]
+    ],
+    "browserSurfaceElementId": [
+      "0d8c3d768ff37aede9934d14081300a98c9e58a3eee0cac6c2227f847bf63503"
+    ]
+  },
+  "main": {
+    "SidebarInset": [
+      "86702a3eb690d2fc19f0a44b7ccfca6d3e9bf9d9deabdb2bbd0120a1d47ac336"
+    ]
+  },
+  "ServerBrowserSurface": {
+    "BrowserSurfaceSlot": [
+      "b9de2145e5ab0e3a55dc7cb9831f311692a0dcdd2ded13b8e62d56c8e11a12e9",
+      [
+        [
+          5
+        ],
+        "0b1f2ef3032be388b8949c4b2fef9e399b5ce0d11bdeecb4b4a38a9ae7b8b601"
+      ]
+    ]
+  },
+  "WorkspacePageHeader": {
+    "WorkspacePageHeader": [
+      "4e01c995259e2191a3052cae21c07a7b8a5a3fd0d4564c9bde3cdd8c78373e42"
+    ]
+  },
+  "WorkspaceBreadcrumb": {
+    "WorkspaceBreadcrumb": [
+      "db2ef4331123023e321c7a9822d4b03e8b9c3c9652d8a65635c5d59410173826"
+    ],
+    "WorkspaceBreadcrumbItem": [
+      "cf17af32ec4dc8f5aa976b6013aa20d533c197e7f4dba4ce7a84e069728ce360"
+    ],
+    "WorkspaceBreadcrumbSeparator": [
+      "82db97af159c9da5d28767c27a586e37e949af77124ecf856361423e9b437a1a"
+    ],
+    "WorkspaceBreadcrumbText": [
+      "e61e5db5afb6d1d077c14ffbbe96a5a0998d647d7595ca514a94308747466a12"
+    ]
+  },
+  "maximize": {
+    "MaximizeIcon": [
+      "203bc0c81ea9a711f0f5f5d82437f93f1bb7a54aa18692074b4d0f2728ba2b24"
+    ]
+  }
+}

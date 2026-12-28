@@ -66,7 +66,7 @@ async function headerAvatar(web, jpeg) {
   return sharp(jpeg).joinChannel(alpha, { raw }).webp({ quality: 94 }).toBuffer();
 }
 
-export async function prepareAssets(local, web, workspace = local) {
+export async function prepareAssets(local, web, workspace = local, { canvas = false } = {}) {
   const pack = join(local, "muse-defaults");
   const publicAssets = new Map();
   function publicAsset(file) {
@@ -94,9 +94,13 @@ export async function prepareAssets(local, web, workspace = local) {
   }
   writeFileSync(join(web, "public", "muse-logo.svg"), publicAsset("logo.svg"));
   // Keep the public close-up independent of the optional sidebar artwork.
-  const avatar = await headerAvatar(web, publicAsset("avatar.jpg"));
-  writeFileSync(join(web, "public", "muse-header.webp"), avatar);
-  rmSync(join(web, "public", "muse-header.jpg"), { force: true });
+  if (canvas) {
+    writeFileSync(join(web, "public", "muse-header.jpg"), publicAsset("avatar.jpg"));
+  } else {
+    const avatar = await headerAvatar(web, publicAsset("avatar.jpg"));
+    writeFileSync(join(web, "public", "muse-header.webp"), avatar);
+    rmSync(join(web, "public", "muse-header.jpg"), { force: true });
+  }
   for (const [mode, files] of Object.entries(defaults)) {
     const out = join(web, "public", "muse-defaults", mode);
     mkdirSync(out, { recursive: true });
