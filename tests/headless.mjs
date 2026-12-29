@@ -48,38 +48,56 @@ try {
             p in t ? t[p] : p.startsWith("on") ? () => () => {} : async () => undefined,
         },
       );
-      await import("/muse/desktop.js");
-      const router = window.__TSR_ROUTER__;
-      const m = await import("/muse/bindings.js");
+      const { attachRouter, createStore } = await import("/muse/desktop.js");
+      const { createCore } = await import("/muse/core.js");
+      class Route {
+        constructor(options) {
+          this.options = options;
+          this.children = [];
+        }
+      }
+      const parent = new Route({ path: "_chat" });
+      const router = {
+        routesById: { "/_chat": parent },
+        routesByPath: {},
+        state: { matches: [] },
+        buildRouteTree() {
+          const map = { "/_chat": parent };
+          for (const child of parent.children) map["/_chat/" + child.options.path] = child;
+          return { routesById: map, routesByPath: { "/muse": parent.children[0] } };
+        },
+        setRoutes(tree) {
+          this.routesById = tree.routesById;
+          this.routesByPath = tree.routesByPath;
+        },
+        subscribe() {
+          return () => {};
+        },
+        navigate() {},
+      };
+      const attached = attachRouter(router);
+      const core = createCore({
+        create: createStore,
+        randomUUID: () => crypto.randomUUID(),
+        useLocale: () => "en",
+      });
       return {
-        scope: m.AuthPreviewOperateScope,
-        aliases: Object.keys(m).length,
-        react: m.react().version,
-        hooks: [
-          m.useEnvironmentScope,
-          m.useEnvironmentScopeDenied,
-          m.useBrowserDefaults,
-          m.useBrowserSurfaceStore,
-        ].every((x) => typeof x === "function"),
-        routes: router.matchRoutes("/muse").map((x) => x.routeId),
+        attached: Boolean(attached),
+        hasMuseRoute: Boolean(router.routesById["/_chat/muse"]),
+        layoutLabel: core.useMuseMessages().museLayout,
       };
     });
-    assert.equal(result.scope, "preview:operate");
-    assert.equal(result.aliases, 46);
-    assert(result.hooks);
-    assert.deepEqual(result.routes, ["__root__", "/_chat", "/_chat/muse"]);
+    assert.equal(result.attached, true);
+    assert.equal(result.hasMuseRoute, true);
+    assert.equal(result.layoutLabel, "Muse layout");
     console.log(basename(dist), JSON.stringify(result));
     await page.close();
   }
   // Exercise the shipped observer and cache with the pinned public idle loop.
-  // Instrument only our module's return value in this isolated memory fixture.
   const dist = resolve(process.argv[2]);
   const data = readFileSync(join(dist, "muse-defaults/light/idle.mp4"));
   assert.equal(createHash("sha256").update(data).digest("hex"), videoHash);
-  const code = readFileSync(join(dist, "muse/overlay.js"), "utf8").replace(
-    "return { MuseBrowserHost, MuseWorkspace, MuseEntry };",
-    "return { profileBot, watchBotHeader, useMuseBot, botRecord };",
-  );
+  const code = readFileSync(join(dist, "muse/core.js"), "utf8");
   const p = await browser.newPage({ serviceWorkers: "block" });
   await p.route("**/*", (r) =>
     r.request().url() === "https://muse.ai/"
@@ -93,19 +111,17 @@ try {
   await p.goto("https://muse.ai/");
   const stats = await p.evaluate(
     async ({ code, bytes }) => {
-      const { overlay } = await import(
+      const { createCore } = await import(
         URL.createObjectURL(new Blob([code], { type: "text/javascript" }))
       );
       function create(init) {
         let state = init();
         return { getState: () => state, setState: (patch) => Object.assign(state, patch) };
       }
-      const identity = (x) => x;
-      const { profileBot, watchBotHeader, useMuseBot, botRecord } = overlay({
+      const { profileBot, watchBotHeader, useMuseBot, botRecord } = createCore({
         create,
         randomUUID: () => crypto.randomUUID(),
-        Schema: { NullOr: identity, Struct: identity, Literals: identity },
-        toggleVariants: identity,
+        useLocale: () => "en",
       });
       const source = document.querySelector("video");
       source.src = URL.createObjectURL(

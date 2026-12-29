@@ -13,9 +13,10 @@ import { join, dirname } from "node:path";
 import { compareVersions } from "../version.mjs";
 
 // Verified baseline for local Web client reuse on macOS arm64.
-// Later stable and Nightly builds are checked against their sealed Info.plist
-// ASAR digest and static client interface contracts before any install occurs.
-export const minimumLocalVersion = "0.1.18";
+// Stable and Nightly builds from 0.1.16 onward are verified against their
+// macOS signature, sealed Info.plist ASAR digest, and runtime prerequisites
+// before any install occurs.
+export const minimumLocalVersion = "0.1.16";
 
 export function supportsLocal(tag, platform = process.platform, arch = process.arch) {
   return (

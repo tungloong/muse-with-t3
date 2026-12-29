@@ -10,7 +10,7 @@ muse-with-t3 v0.2 通过 [T3 Code 桌面版](https://t3.codes/download)的 [Cust
 
 「布局」会记住「导航」和「智能助手状态」的选择。「保持显示聊天面板」与 Muse 网页的同名选项同步。取消固定后，面板可能仍会显示，点击面板外部即可收起。Muse 网页宽度达到 1024 像素时才能固定。「收起全部」会关闭这三项。
 
-**macOS arm64** · 在签名版 T3 Code `0.1.18` 及更高版本（含后续正式版与 Nightly）上，`node install.mjs` 通过应用包校验和前端接口检测后默认[复用本机前端](docs/reuse-local.md#macos-免构建安装)。旧版本与其他平台沿用源码构建。后续新版本不保证全部通过本地检测；若复用失败，安装会停止且不改动 `dist/`，可改用 `--from-source` 从源码构建（也可显式传 `--reuse-local` 强制走本机复用）。
+**macOS arm64** · 在签名版 T3 Code `0.1.16` 及更高版本（含正式版与后续 Nightly）上，`node install.mjs` 通过应用包完整性与运行时前提校验后默认[复用本机前端](docs/reuse-local.md#macos-免构建安装)。更早的 `0.1.16-nightly.*` 与其他平台沿用源码构建。后续新版本不保证全部兼容；若复用校验失败，安装会停止且不改动 `dist/`，可改用 `--from-source` 从源码构建（也可显式传 `--reuse-local` 强制走本机复用）。
 
 ## 交给 Agent 安装
 

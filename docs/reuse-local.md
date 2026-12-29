@@ -2,7 +2,7 @@
 
 [简体中文](#macos-免构建安装)
 
-On macOS arm64, `node install.mjs` defaults to local Web client reuse for signed T3 Code **0.1.18 and later** (stable and Nightly). The installer verifies the macOS signature, arm64 architecture, bundle version, signed ASAR integrity and required client interfaces before writing anything. Signed-in desktop acceptance passed on `0.1.19-nightly.20261228.6911`; the public login page passed in Electron on `0.1.19-nightly.20261228.6924`; on `0.1.18`, the isolated test document passed while the public login page timed out in that run. Later T3 releases are attempted automatically through the same compatibility checks, which do not guarantee runtime compatibility if upstream internals change. Run native arm64 Node.js 20.11+ with macOS's built-in `curl`, `plutil` and `codesign`. Older T3 releases (`0.1.16`–`0.1.17`, `0.1.18-nightly.*`) and other platforms keep the source build.
+On macOS arm64, `node install.mjs` defaults to local Web client reuse for signed T3 Code **0.1.16 and later** (stable and Nightly). The installer verifies the macOS signature, arm64 architecture, bundle version, signed ASAR integrity and runtime prerequisites before writing anything. Both the isolated test document and the public login page passed in background Electron on `0.1.16`, `0.1.17`, `0.1.18` and `0.1.19-nightly.20261228.6952` (in addition to earlier signed-in desktop acceptance on `0.1.19-nightly.20261228.6911` and public login acceptance on `0.1.19-nightly.20261228.6924`). Later T3 releases are attempted automatically through the same integrity and runtime checks, which do not guarantee future runtime compatibility if upstream router, DOM or `desktopBridge` conventions change. Run native arm64 Node.js 20.11+ with macOS's built-in `curl`, `plutil` and `codesign`. Pre-`0.1.16` Nightlies (`0.1.16-nightly.*`) and other platforms keep the source build.
 
 In a reviewed checkout, save drafts and note any other custom frontend path. Use the same options for checks, installation and subsequent updates.
 
@@ -20,7 +20,7 @@ node install.mjs
 
 ## macOS 免构建安装
 
-在 macOS arm64 上，签名版 T3 Code **0.1.18 及更高版本**（含后续正式版与 Nightly）默认通过 `node install.mjs` 复用本机前端。安装器会先校验签名、arm64 架构、版本号、ASAR 完整性和所需前端接口，全部通过后才会写入产物。其中 `0.1.19-nightly.20261228.6911` 已通过真实登录态桌面验收，`0.1.19-nightly.20261228.6924` 在 Electron 中通过了公开登录页实测，`0.1.18` 通过了隔离测试页（该次公开登录页实测超时）。后续版本会按同一套兼容性检测自动尝试免构建，但不保证所有未来上游变动都能兼容。需要原生 arm64 Node.js 20.11+ 和系统自带的 `curl`、`plutil`、`codesign`。更早版本（`0.1.16`–`0.1.17`、`0.1.18-nightly.*`）以及其他平台继续使用源码构建。
+在 macOS arm64 上，签名版 T3 Code **0.1.16 及更高版本**（含正式版与后续 Nightly）默认通过 `node install.mjs` 复用本机前端。安装器会先校验签名、arm64 架构、版本号、ASAR 完整性和运行时前提，全部通过后才会写入产物。新版无 AST 白名单实现已在 `0.1.16`、`0.1.17`、`0.1.18` 与 `0.1.19-nightly.20261228.6952` 上均通过后台 Electron 隔离测试页与公开登录页实测（此外早期版本已在 `0.1.19-nightly.20261228.6911` 通过真实登录态桌面验收）。后续版本会按同一套完整性与前提检查自动尝试免构建，但不保证所有未来上游路由、DOM 或 `desktopBridge` 变动都能兼容。需要原生 arm64 Node.js 20.11+ 和系统自带的 `curl`、`plutil`、`codesign`。更早的 `0.1.16-nightly.*` 以及其他平台继续使用源码构建。
 
 检查仓库代码，保存草稿并记下正在使用的其他前端路径。在仓库根目录执行以下两条命令，后续更新沿用相同参数即可。
 
@@ -38,16 +38,15 @@ node install.mjs
 
 ## Maintenance and verification
 
-The installer verifies the macOS signature, Mach-O architecture, both version fields, signed ASAR header and hashes of all extracted resources. It uses a vendored MIT-licensed [Acorn parser](../reuse/vendor/acorn/README.md) to identify 46 private exports without running desktop code. A new chunk hash or renamed alias can pass automatically. A changed implementation, new chunk layout or ambiguous match can require a reviewed port. An install-time match cannot guarantee future runtime compatibility.
+The installer verifies the macOS signature, Mach-O architecture, both version fields, signed ASAR header and hashes of all extracted resources, plus a lightweight check for the `index.html` entry point, Vite manifest and runtime hooks (`__TSR_ROUTER__`, `buildRouteTree`, `setRoutes`, `/_chat`, `sidebar-content`, `sidebar-group`, `getPreviewConfig`). It does not parse T3's minified bundles with an AST parser or maintain a private-export fingerprint whitelist.
 
-Each entry in `reuse/contracts.json` contains the SHA-256 of the declaration after identifier normalization and optional checks on referenced declarations. A dependency path follows zero-based positions in `declarations(source).shape(name).refs`. For example the permission hooks have similar bodies, so the selector and the permission predicate they call must both match. Review the upstream source and actual emitted modules before changing a fingerprint. Never select an export by its short name alone. The output `muse/bindings.js` re-exports the matched symbols from the copied client.
+At runtime, `muse/desktop.js` operates purely across T3's public preload bridge (`window.desktopBridge`), the local environment's `/api/auth/session` (`preview:operate` scope check) and `/.well-known/t3/environment`, runtime TanStack router attachment (`window.__TSR_ROUTER__`), and standard DOM/CSS theme variables. It mounts its own lightweight DOM sidebar entry, workspace header, layout menu and persistent `<webview>` host alongside T3 without importing T3's internal React or component chunks.
 
-免构建路径读取签名包中的 ASAR 摘要并逐文件核验，再用随仓库提供的 Acorn 静态解析模块。文件哈希或混淆别名变化时可以自动匹配。权限判定还会追踪到实际调用的选择器和权限函数。匹配缺失或有歧义时安装停止，不会自动下载源码。
+免构建路径读取签名包中的 ASAR 摘要并逐文件核验，再对入口、manifest 及运行时挂点做轻量检查，不再内置 AST 解析器或混淆导出指纹白名单。运行期 `muse/desktop.js` 仅通过公开的 `window.desktopBridge`、本地服务端 `/api/auth/session` 的 `preview:operate` 权限核验、运行时路由 `window.__TSR_ROUTER__` 和 DOM/CSS 主题变量工作，避免随上游分包或压缩变化而失效。前提不满足时安装直接停止，不会自动下载源码。
 
-Edit the TypeScript overlay under `overlay/apps/web/src/muse/`. Regenerate only the integration's own JavaScript for distribution. Node installation never invokes this developer command.
+Edit the TypeScript logic under `overlay/apps/web/src/muse/` (`botCache.ts`, `bot.ts`, `layout.ts`, `profile.ts`, `messages.ts`) and regenerate `reuse/core.js` with Node 22.13+ (or `.local/tools` TypeScript on Node 20). Node installation never invokes this developer command.
 
 ```sh
-npm install --prefix .local/tools --ignore-scripts --no-audit --no-fund typescript@5.9.3
 node reuse/generate.mjs
 node --test tests/*.test.mjs
 ```

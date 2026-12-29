@@ -261,7 +261,7 @@ Click the avatar above the thread list in T3 to open Muse.`;
 }
 
 // Select the installation route by platform, architecture and minimum verified version.
-// Actual reuse still requires signature, ASAR integrity and client contract checks.
+// Actual reuse still requires signature, ASAR integrity and runtime prerequisite checks.
 export function prefersLocal(tag, platform = process.platform, arch = process.arch) {
   return supportsLocal(tag, platform, arch);
 }
@@ -280,7 +280,7 @@ async function main() {
     },
   });
   if (values.help) {
-    console.log(`muse-with-t3 0.2.0 • unofficial custom frontend for T3 Code Desktop
+    console.log(`muse-with-t3 0.2.1 • unofficial custom frontend for T3 Code Desktop
 
 node install.mjs [--t3 VERSION] [--dir PATH]     Install or update
 node install.mjs --check [--t3 VERSION]          Inspect T3 and prerequisites
@@ -291,7 +291,7 @@ node install.mjs --uninstall                     Remove managed builds after res
 --from-source    Explicit source build (large download)
 
 macOS arm64 defaults to local reuse for signed T3 Code ${minimumLocalVersion} and later
-(stable and Nightly) after verifying bundle integrity and client contracts.
+(stable and Nightly) after verifying bundle integrity and runtime prerequisites.
 Older versions and other platforms default to source builds.
 A failed local check never falls back to downloading source automatically.
 

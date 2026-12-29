@@ -10,7 +10,7 @@ Click the animated avatar above the thread list to open Muse. Switch between the
 
 **Layout** remembers **Navigation** and **Bot status**. **Keep chat panel visible** follows the same setting in Muse. Turning it off unpins the panel, which can stay open until you click outside it. Pinning requires at least 1024 pixels of space for the Muse page. **Collapse all** turns all three off.
 
-**macOS arm64** · On signed T3 Code `0.1.18` and later (stable and Nightly), `node install.mjs` [reuses the local Web client](docs/reuse-local.md) by default after bundle integrity and client interface checks pass. Older versions and other platforms build from source. Future desktop releases are not guaranteed to match local checks; if reuse fails, installation stops without modifying `dist/` and you can pass `--from-source` (or `--reuse-local` to require local reuse).
+**macOS arm64** · On signed T3 Code `0.1.16` and later (stable and Nightly), `node install.mjs` [reuses the local Web client](docs/reuse-local.md) by default after bundle integrity and runtime prerequisite checks pass. Older pre-`0.1.16` Nightlies and other platforms build from source. Future desktop releases are not guaranteed to stay compatible; if local checks fail, installation stops without modifying `dist/` and you can pass `--from-source` (or `--reuse-local` to require local reuse).
 
 ## Install with an agent
 

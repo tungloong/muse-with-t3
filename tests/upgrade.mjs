@@ -61,7 +61,10 @@ try {
   const latest = apps.at(-1);
   const before = target.status().live.digest;
   assert.match(run("repeat", args(latest)), /Already up to date/);
-  assert.match(run("implicit source switch", ["--t3", "0.1.17"], 1), /--from-source/);
+  assert.match(
+    run("implicit source switch", ["--t3", "0.1.16-nightly.20261208.5927"], 1),
+    /--from-source/,
+  );
   assert.throws(
     () =>
       target.install(join(scratch, "first"), apps[0].tag, (from, to) => {

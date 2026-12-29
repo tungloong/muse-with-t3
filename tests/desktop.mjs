@@ -10,7 +10,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { join, resolve } from "node:path";
 import { createServer } from "node:net";
 import { setTimeout as sleep } from "node:timers/promises";
-import { macVersion, tagFor } from "../version.mjs";
+import { compareVersions, macVersion, tagFor } from "../version.mjs";
 import { desktopArchive } from "../reuse/archive.mjs";
 import { installation } from "../install.mjs";
 
@@ -226,15 +226,24 @@ try {
       code: "Escape",
       windowsVirtualKeyCode: 27,
     });
-  await until("recent searches keep entry hidden", () =>
-    evaluate(
-      `!!document.querySelector('#sidebar-thread-search-results')&&!document.querySelector('${entry}')&&!document.querySelector('input[type=search]').value`,
-    ),
-  );
-  await evaluate("document.activeElement.blur()");
-  await until("leaving search restores entry", () =>
-    evaluate(`!!document.querySelector('${entry}')`),
-  );
+  if (compareVersions(tag, "0.1.17") >= 0) {
+    await until("recent searches keep entry hidden", () =>
+      evaluate(
+        `!!document.querySelector('#sidebar-thread-search-results')&&!document.querySelector('${entry}')&&!document.querySelector('input[type=search]').value`,
+      ),
+    );
+    await evaluate("document.activeElement.blur()");
+    await until("leaving search restores entry", () =>
+      evaluate(`!!document.querySelector('${entry}')`),
+    );
+  } else {
+    await until("escape clears search and restores entry", () =>
+      evaluate(
+        `!document.querySelector('input[type=search]').value&&!!document.querySelector('${entry}')`,
+      ),
+    );
+    await evaluate("document.activeElement.blur()");
+  }
   await host.click(entry);
   const g = await until("guest created", async () =>
     (await targets()).find((t) => t.type === "webview"),
@@ -290,6 +299,21 @@ try {
       evaluate(`document.querySelector('nav[aria-label=Muse]')?.innerText.includes('Side chat')`),
     );
     const menu = 'button[aria-label="Muse layout"]';
+    // A theme can change while Muse is mounted. Exercise both controls without re-rendering.
+    assert.deepEqual(await evaluate(`(() => {
+      const header = document.querySelector('.mwt-workspace [data-chat-header]');
+      const group = header.querySelector('[data-panel-layout-controls]');
+      header.style.setProperty('--workspace-titlebar-control-size', '36px');
+      header.style.setProperty('--spacing', '5px');
+      try {
+        return [getComputedStyle(group).gap, ...Array.from(
+          group.querySelectorAll('[data-slot="tooltip-trigger"]'), b => [b.offsetWidth, b.offsetHeight]
+        )];
+      } finally {
+        header.style.removeProperty('--workspace-titlebar-control-size');
+        header.style.removeProperty('--spacing');
+      }
+    })()`), ['5px', [36, 36], [36, 36]]);
     async function toggle(n) {
       await host.click(menu);
       await until("layout ready", () =>
@@ -311,12 +335,26 @@ try {
     await until("menu", () =>
       evaluate(`document.querySelectorAll('[role=menuitemradio]').length===2`),
     );
+    const radioMarks = `(()=>{return [...document.querySelectorAll('[role=menuitemradio]')].map(r=>{const m=r.querySelector('svg.mwt-radio-mark');const s=m?getComputedStyle(m):null;return {checked:r.getAttribute('aria-checked'),visible:!!m&&s.visibility!=='hidden'&&Number(s.opacity)>0}})})()`;
+    assert.deepEqual(await evaluate(radioMarks), [
+      { checked: "true", visible: true },
+      { checked: "false", visible: false },
+    ]);
     await evaluate(`document.querySelectorAll('[role=menuitemradio]')[1].click()`);
     await until("transparent header", () =>
       evaluate(
         `(()=>{let i=document.querySelector('nav[aria-label=Muse] img');if(i?.naturalWidth!==112)return false;let c=document.createElement('canvas');c.width=c.height=112;let x=c.getContext('2d');x.drawImage(i,0,0);return x.getImageData(0,0,1,1).data[3]===0&&x.getImageData(56,56,1,1).data[3]===255})()`,
       ),
     );
+    await host.click(menu);
+    await until("reopened menu single check", () =>
+      evaluate(`document.querySelectorAll('[role=menuitemradio]').length===2`),
+    );
+    assert.deepEqual(await evaluate(radioMarks), [
+      { checked: "false", visible: false },
+      { checked: "true", visible: true },
+    ]);
+    await host.click(menu);
     await roundTrip('button[aria-label="Muse · Fixture"]');
     assert.deepEqual(await guest.evaluate(layout), [true, true, true, "true", "unchanged"]);
     await host.click(menu);
